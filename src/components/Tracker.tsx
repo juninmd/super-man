@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Flame, RefreshCcw, Bell, Check } from 'lucide-react';
 import { HABITS, REMINDERS } from '../constants/tracker';
@@ -17,6 +17,7 @@ const Tracker = ({ addToast }: TrackerProps) => {
     new Array(HABITS.length).fill(false)
   );
   const [streak, setStreak] = useState(0);
+  const confettiTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Initialize state from local storage
   useEffect(() => {
@@ -60,6 +61,22 @@ const Tracker = ({ addToast }: TrackerProps) => {
     setStreak(storedStreak);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (confettiTimerRef.current !== null) {
+        clearInterval(confettiTimerRef.current);
+        confettiTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const stopConfetti = () => {
+    if (confettiTimerRef.current !== null) {
+      clearInterval(confettiTimerRef.current);
+      confettiTimerRef.current = null;
+    }
+  };
+
   const handleOnChange = (position: number) => {
     const updatedCheckedState = checkedState.map((item, index) =>
       index === position ? !item : item
@@ -91,21 +108,25 @@ const Tracker = ({ addToast }: TrackerProps) => {
 
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
-    const interval: any = setInterval(function () {
+    stopConfetti();
+    const interval = setInterval(function () {
       const timeLeft = animationEnd - Date.now();
 
       if (timeLeft <= 0) {
-        return clearInterval(interval);
+        stopConfetti();
+        return;
       }
 
       const particleCount = 50 * (timeLeft / duration);
       confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
       confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
     }, 250);
+    confettiTimerRef.current = interval;
   };
 
   const resetDay = () => {
     if (confirm("Are you sure you want to reset today's progress?")) {
+      stopConfetti();
       const resetState = new Array(HABITS.length).fill(false);
       setCheckedState(resetState);
       localStorage.setItem('habitState2026', JSON.stringify(resetState));

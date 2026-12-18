@@ -4,6 +4,23 @@ import { Hourglass, Skull, Calendar, RefreshCcw } from 'lucide-react';
 const EXPECTED_YEARS = 80;
 const TOTAL_WEEKS = EXPECTED_YEARS * 52;
 
+// Date-only inputs parse as UTC in `new Date(str)`, which shifts the day west of Greenwich.
+const parseLocalDate = (dateStr: string): Date | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null;
+  }
+  return date;
+};
+
+const formatLocalDate = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 const LifeGrid = memo(({ weeksLived }: { weeksLived: number }) => {
   return (
     <div className="flex flex-wrap gap-1 justify-center opacity-80 mb-8 p-4 bg-black/40 rounded-2xl border border-white/5">
@@ -32,7 +49,8 @@ const MementoMori = () => {
 
   useEffect(() => {
     const storedDate = localStorage.getItem('mementoMoriDate');
-    if (storedDate && !Number.isNaN(new Date(storedDate).getTime())) {
+    const parsed = storedDate ? parseLocalDate(storedDate) : null;
+    if (storedDate && parsed && parsed.getTime() <= Date.now()) {
       setBirthDate(storedDate);
       setShowInput(false);
       calculateLife(storedDate);
@@ -50,16 +68,18 @@ const MementoMori = () => {
   }, [birthDate]);
 
   const calculateLife = (dateStr: string) => {
-    const start = new Date(dateStr).getTime();
+    const start = parseLocalDate(dateStr);
+    if (!start) return;
     const now = Date.now();
-    const weeks = Math.floor((now - start) / (1000 * 60 * 60 * 24 * 7));
+    const weeks = Math.floor((now - start.getTime()) / (1000 * 60 * 60 * 24 * 7));
     // Future dates or lives past 80 years must not yield negative "weeks left" or an out-of-range grid marker.
     setWeeksLived(Math.min(Math.max(weeks, 0), TOTAL_WEEKS));
     calculateTimeLeft(dateStr);
   };
 
   const calculateTimeLeft = (dateStr: string) => {
-    const start = new Date(dateStr);
+    const start = parseLocalDate(dateStr);
+    if (!start) return;
     const end = new Date(start);
     end.setFullYear(start.getFullYear() + EXPECTED_YEARS);
 
@@ -84,8 +104,9 @@ const MementoMori = () => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const date = formData.get('birthdate') as string;
+    const parsed = parseLocalDate(date);
 
-    if (date) {
+    if (parsed && parsed.getTime() <= Date.now()) {
       localStorage.setItem('mementoMoriDate', date);
       setBirthDate(date);
       setShowInput(false);
@@ -133,7 +154,7 @@ const MementoMori = () => {
                 type="date"
                 id="birthdate"
                 name="birthdate"
-                max={new Date().toISOString().slice(0, 10)}
+                max={formatLocalDate()}
                 required
                 className="w-full bg-surface-200 border border-white/10 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-primary focus:outline-none transition-all"
               />
