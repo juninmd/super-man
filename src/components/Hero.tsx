@@ -10,7 +10,7 @@ const Hero = () => {
     <header className="relative min-h-[90vh] flex flex-col justify-center items-center text-center px-6 border-b border-white/5 overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/10 via-background to-background opacity-50 pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-full bg-noise opacity-20 pointer-events-none" />
 
       <div className="relative z-10 animate-fade-up max-w-4xl mx-auto">
         <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full border border-primary/30 bg-primary/5 text-primary mb-8 animate-fade-in backdrop-blur-sm">

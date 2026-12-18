@@ -22,9 +22,9 @@ O aplicativo rejeita o caminho fácil e incentiva o usuário a ser mais discipli
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: [React 18](https://react.dev/)
+- **Frontend**: [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
 - **Bundler**: [Vite](https://vite.dev/)
-- **Estilização**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Estilização**: [Tailwind CSS v4](https://tailwindcss.com/) (tema em `tailwind.config.js`, carregado via `@config` em `src/index.css`)
 - **Ícones**: [Lucide React](https://lucide.dev/)
 - **Efeitos**: [canvas-confetti](https://www.npmjs.com/package/canvas-confetti)
 
@@ -55,7 +55,7 @@ flowchart TD
 
 ## 🚀 Como Rodar Localmente
 
-Pré-requisitos: Node.js (o `Dockerfile` usa Node 20) e pnpm 8.14.3 (campo `packageManager` do `package.json`).
+Pré-requisitos: Node.js 22 (versão usada no CI/Pages) e pnpm 8.14.3 (campo `packageManager` do `package.json`).
 
 1. Clone o repositório:
    ```bash
@@ -86,10 +86,10 @@ Pré-requisitos: Node.js (o `Dockerfile` usa Node 20) e pnpm 8.14.3 (campo `pack
 
 ## 📦 Deployment
 
-Este projeto é implantado via **ArgoCD** no cluster **K3s**.
+O deploy para **GitHub Pages** é definido em `.github/workflows/pages.yml`: a cada push em `master` (ou disparo manual), o workflow instala as dependências com `pnpm install --frozen-lockfile`, compila com `vite build --base=/super-man/` e publica `dist/` usando `actions/deploy-pages`.
 
 - **URL de Produção**: [https://super-man.antonio-code.duckdns.org](https://super-man.antonio-code.duckdns.org)
 
 ## 📄 Licença
 
-MIT, conforme o badge acima. O arquivo `LICENSE` ainda não existe no repositório.
+MIT — veja [LICENSE](LICENSE).
