@@ -33,7 +33,10 @@ const Guide = () => {
                 `}
             >
               <button
+                type="button"
                 onClick={() => toggleSection(section.id)}
+                aria-expanded={isOpen}
+                aria-controls={`guide-panel-${section.id}`}
                 className={`
                     w-full flex items-center justify-between p-6 md:p-8 bg-transparent border-none cursor-pointer text-lg md:text-xl font-bold uppercase transition-colors
                     ${isOpen ? 'text-primary' : 'text-white hover:text-primary/80'}
@@ -47,23 +50,26 @@ const Guide = () => {
               </button>
 
               <div
+                id={`guide-panel-${section.id}`}
                 className={`
-                    transition-all duration-500 ease-in-out overflow-hidden
-                    ${isOpen ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'}
+                    grid transition-all duration-500 ease-in-out
+                    ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}
                 `}
               >
-                <div className="px-6 pb-6 md:px-8 md:pb-8 pt-0 border-t border-white/5">
-                  {section.content.map((item, idx) => (
-                    <div key={idx} className="mt-8 first:mt-6">
-                      <h4 className="text-lg font-bold text-white mb-2 flex items-center gap-3">
-                        <span className="h-[2px] w-4 bg-primary block rounded-full"></span>
-                        {item.subtitle}
-                      </h4>
-                      <p className="text-text-secondary text-base leading-relaxed ml-7">
-                        {item.text}
-                      </p>
-                    </div>
-                  ))}
+                <div className="overflow-hidden">
+                  <div className="px-6 pb-6 md:px-8 md:pb-8 pt-0 border-t border-white/5">
+                    {section.content.map((item, idx) => (
+                      <div key={idx} className="mt-8 first:mt-6">
+                        <h4 className="text-lg font-bold text-white mb-2 flex items-center gap-3">
+                          <span className="h-[2px] w-4 bg-primary block rounded-full"></span>
+                          {item.subtitle}
+                        </h4>
+                        <p className="text-text-secondary text-base leading-relaxed ml-7">
+                          {item.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

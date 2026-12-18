@@ -1,21 +1,17 @@
 import { Quote, Activity } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { QUOTES } from '../constants/quotes';
 import { DIRECTIVES } from '../constants/directives';
 
+const dailyIndex = (length: number) => {
+  const now = new Date();
+  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+  return ((dayNumber % length) + length) % length;
+};
+
 const DailyStoic = () => {
-  const [quote, setQuote] = useState(QUOTES[0]);
-  const [directive, setDirective] = useState(DIRECTIVES[0]);
-
-  useEffect(() => {
-    // Randomly select a quote on mount, but maybe we can make it daily based on date?
-    // For now random is fine to keep it fresh on reload.
-    const randomQuoteIndex = Math.floor(Math.random() * QUOTES.length);
-    setQuote(QUOTES[randomQuoteIndex]);
-
-    const randomDirectiveIndex = Math.floor(Math.random() * DIRECTIVES.length);
-    setDirective(DIRECTIVES[randomDirectiveIndex]);
-  }, []);
+  const [quote] = useState(() => QUOTES[dailyIndex(QUOTES.length)]);
+  const [directive] = useState(() => DIRECTIVES[dailyIndex(DIRECTIVES.length)]);
 
   return (
     <section className="py-12 px-6 border-b border-white/5 bg-black/20 backdrop-blur-sm">

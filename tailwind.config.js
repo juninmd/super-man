@@ -17,6 +17,10 @@ export default {
           DEFAULT: 'var(--primary-color)',
           glow: 'var(--primary-glow)',
         },
+        text: {
+          primary: 'var(--text-primary)',
+          secondary: 'var(--text-secondary)',
+        },
         brand: {
           50: '#f0f9ff',
           100: '#e0f2fe',
@@ -32,6 +36,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Space Grotesk', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out',
