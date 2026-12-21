@@ -90,6 +90,19 @@ O deploy para **GitHub Pages** é definido em `.github/workflows/pages.yml`: a c
 
 - **URL de Produção**: [https://super-man.antonio-code.duckdns.org](https://super-man.antonio-code.duckdns.org)
 
+## 🔐 Guardrails de CI e Segurança
+
+Todos os guardrails reutilizam os workflows do [`juninmd/base-actions`](https://github.com/juninmd/base-actions) fixados em `@main`:
+
+- **Validate** (`.github/workflows/validate.yml`) — `reusable-validate.yml@main` em `pull_request` e `push` para `main`/`master`: instala dependências, roda build e auditoria de dependências, além da varredura de segredos no intervalo do PR.
+- **Security Scan** (`.github/workflows/security.yml`) — `reusable-security-scan.yml@main` em `push`, `pull_request` e `workflow_dispatch`: Gitleaks + TruffleHog no histórico git.
+- **SAST** (`.github/workflows/sast.yml`) — `reusable-sast.yml@main` em `push`, `pull_request` e `workflow_dispatch`: TruffleHog, Trivy, Semgrep (modo relatório, `fail-semgrep: false`) e zizmor.
+- **Comments Scan** (`.github/workflows/comments-scan.yml`) — `reusable-comments-scan.yml@main` em `issue_comment`, `issues`, `pull_request_review`, `pull_request_review_comment` e `workflow_dispatch`: procura segredos em issues, PRs, reviews e comentários. É orientado a eventos, sem `schedule`/cron.
+- **Release Drafter** (`.github/workflows/release-drafter.yml`) — `reusable-release-drafter.yml@main` em `push` para `main`/`master` e `pull_request_target` para autolabels; a configuração de categorias fica em `.github/release-drafter.yml`.
+- **Deploy to GitHub Pages** (`.github/workflows/pages.yml`) — build com `vite build --base=/super-man/` e publicação via GitHub Pages.
+
+Higiene aplicada em todos os workflows: `permissions` explícito de menor privilégio, `concurrency` nos fluxos de PR, `timeout-minutes` nos jobs com runner próprio e actions de terceiros fixadas por SHA completo de 40 caracteres (os workflows internos do `juninmd/base-actions` permanecem em `@main`).
+
 ## 📄 Licença
 
 MIT — veja [LICENSE](LICENSE).
