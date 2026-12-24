@@ -15,4 +15,31 @@ concurrency:
 
 jobs:
   gitleaks:
-    uses: juninmd/base-actions/.github/workflows/reusable-security-scan.yml@main
+    name: gitleaks / scan
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Definir intervalo da varredura
+        id: range
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          range=""
+          if [ "$EVENT" = pull_request ] && [ -n "${PR_BASE:-}" ] && [ -n "${PR_HEAD:-}" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          fi
+          echo "log-opts=$range" >> "$GITHUB_OUTPUT"
+      - name: Varrer com Gitleaks e TruffleHog
+        uses: juninmd/base-actions/security-scan@main
+        with:
+          log-opts: ${{ steps.range.outputs.log-opts }}
