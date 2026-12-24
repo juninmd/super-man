@@ -82,7 +82,7 @@ Pré-requisitos: Node.js 22 (versão usada no CI/Pages) e pnpm 8.14.3 (campo `pa
 
 - Não há backend, conta nem sincronização entre dispositivos ou navegadores.
 - O contador do Memento Mori usa a média estatística de 80 anos, uma estimativa e não uma previsão.
-- Não há testes automatizados no repositório.
+- `pnpm test` roda os testes do cálculo do Memento Mori com o runner do próprio Node (22.18 ou mais novo). A interface não tem testes automatizados.
 
 ## 📦 Deployment
 

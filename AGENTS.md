@@ -15,12 +15,13 @@ Mqsculus Protocol: a client-only React dashboard for stoic discipline and person
 - Build: `pnpm build` (`tsc && vite build`)
 - Preview: `pnpm preview`
 - Lint: `eslint.config.js` is present, but `package.json` has no lint script. Run `pnpm exec eslint .`
-- Tests: no test runner is configured in `package.json` yet
+- Tests: `pnpm test` (Node's built-in runner over `tests/*.test.ts`, no extra dependency; needs Node 22.18+)
 
 ## Structure
 
 - `src/main.tsx`, `src/App.tsx`: entry point. `App.tsx` mounts one component per section
 - `src/components/`: UI sections (`Hero`, `DailyStoic`, `Diagnosis`, `Tracker`, `MementoMori`, `Readings`, `Guide`, `Perspective`, `Toast`)
+- `src/lib/`: pure logic without React (`life.ts`: Memento Mori calendar math)
 - `src/constants/`: static content (quotes, directives, readings, guide, tracker habits)
 - `public/`: static assets
 - `.github/workflows/`: `pages.yml` (builds with `--base=/super-man/` and deploys to Pages), `validate.yml` (reusable from `juninmd/base-actions`), `sast.yml`, `security.yml`
