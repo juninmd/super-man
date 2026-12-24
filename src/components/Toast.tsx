@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 export interface Toast {
@@ -8,89 +9,68 @@ export interface Toast {
 
 interface ToastContainerProps {
   toasts: Toast[];
-  onDismiss?: (id: string) => void;
+  onDismiss: (id: string) => void;
 }
 
-const ToastContainer = ({ toasts, onDismiss }: ToastContainerProps) => {
-  return (
-    <div
-      id="toast-container"
-      role="region"
-      aria-label="Notifications"
-      style={{
-        position: 'fixed',
-        bottom: '30px',
-        right: '30px',
-        zIndex: 2000,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px'
-      }}
-    >
-      {toasts.map((toast) => (
-        <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
-      ))}
-    </div>
-  );
+const VISIBLE_MS = 5000;
+
+const LOOKS = {
+  info: { icon: Info, color: 'var(--primary-color)' },
+  success: { icon: CheckCircle, color: 'var(--success-color)' },
+  warning: { icon: AlertTriangle, color: 'var(--warning-color)' },
 };
 
-const ToastItem = ({ toast, onDismiss }: { toast: Toast; onDismiss?: (id: string) => void }) => {
-  const getIcon = () => {
-    switch (toast.type) {
-      case 'success':
-        return <CheckCircle size={20} color="var(--success-color)" />;
-      case 'warning':
-        return <AlertTriangle size={20} color="var(--accent-color)" />;
-      default:
-        return <Info size={20} color="var(--primary-color)" />;
-    }
-  };
+// The live region stays on the page: screen readers skip one that is inserted already filled.
+const ToastContainer = ({ toasts, onDismiss }: ToastContainerProps) => (
+  <div
+    id="toast-container"
+    role="log"
+    aria-live="polite"
+    aria-label="Notifications"
+    className="fixed z-[2000] bottom-4 inset-x-4 sm:left-auto sm:right-8 sm:bottom-8 sm:w-96 flex flex-col gap-2.5"
+  >
+    {toasts.map((toast) => (
+      <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
+    ))}
+  </div>
+);
+
+const ToastItem = ({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) => {
+  const [isPaused, setIsPaused] = useState(false);
+  const { icon: Icon, color } = LOOKS[toast.type];
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setTimeout(() => onDismiss(toast.id), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [isPaused, onDismiss, toast.id]);
 
   return (
     <div
-      className="toast"
-      role="status"
-      aria-live="polite"
-      onClick={() => onDismiss?.(toast.id)}
-      style={{
-        background: 'var(--surface-color)',
-        color: 'var(--text-primary)',
-        padding: '15px 25px',
-        borderRadius: '12px',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-        borderLeft: `4px solid ${
-          toast.type === 'success'
-            ? 'var(--success-color)'
-            : toast.type === 'warning'
-            ? 'var(--accent-color)'
-            : 'var(--primary-color)'
-        }`,
-        minWidth: '300px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '15px',
-        animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-      }}
+      onClick={() => onDismiss(toast.id)}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      className="flex items-center justify-between gap-4 rounded-xl border border-l-4 border-white/10 bg-surface-100 text-white px-5 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+      style={{ borderLeftColor: color, animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {getIcon()}
+      <div className="flex items-center gap-3">
+        <Icon size={20} color={color} className="shrink-0" aria-hidden="true" />
         <span>{toast.message}</span>
       </div>
-      {onDismiss && (
-        // The clickable div is unreachable by keyboard; this button is the accessible dismiss control.
-        <button
-          type="button"
-          aria-label="Dismiss notification"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDismiss(toast.id);
-          }}
-          className="shrink-0 rounded p-1 text-text-secondary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
-      )}
+      {/* The clickable div is unreachable by keyboard; this button is the accessible dismiss control. */}
+      <button
+        type="button"
+        aria-label="Dismiss notification"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDismiss(toast.id);
+        }}
+        className="shrink-0 rounded p-1 text-text-secondary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <X size={16} aria-hidden="true" />
+      </button>
     </div>
   );
 };
