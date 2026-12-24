@@ -1,0 +1,2 @@
+# Keep scanner-ignore edits out of text patches.
+.gitleaksignore binary
