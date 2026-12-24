@@ -3,14 +3,12 @@ import { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Flame, RefreshCcw, Bell, Check } from 'lucide-react';
 import { HABITS, REMINDERS } from '../constants/tracker';
+import { useToday } from '../hooks/useToday';
+import { localDateKey } from '../lib/day';
 
 interface TrackerProps {
   addToast: (msg: string, type?: 'info' | 'success' | 'warning') => void;
 }
-
-// Local calendar day: toISOString() is UTC and flips the day (wiping progress) hours early west of Greenwich.
-const localDateKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const Tracker = ({ addToast }: TrackerProps) => {
   const [checkedState, setCheckedState] = useState<boolean[]>(
@@ -18,10 +16,15 @@ const Tracker = ({ addToast }: TrackerProps) => {
   );
   const [streak, setStreak] = useState(0);
   const confettiTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const todayKey = useToday();
+  const shownDayRef = useRef(todayKey);
 
-  // Initialize state from local storage
+  // Load the day from local storage: on start and again when midnight passes with the page open
   useEffect(() => {
-    const todayKey = localDateKey();
+    if (shownDayRef.current !== todayKey) {
+      shownDayRef.current = todayKey;
+      addToast("New day. The protocol starts over.", "info");
+    }
     const storedDate = localStorage.getItem('habitDate2026');
     let storedState: boolean[] = [];
     try {
@@ -59,7 +62,7 @@ const Tracker = ({ addToast }: TrackerProps) => {
       }
     }
     setStreak(storedStreak);
-  }, []);
+  }, [todayKey, addToast]);
 
   useEffect(() => {
     return () => {
@@ -91,12 +94,11 @@ const Tracker = ({ addToast }: TrackerProps) => {
       fireConfetti();
       addToast("Protocol Complete. You won the day.", "success");
       // Untick + retick must not farm the streak: credit at most once per day.
-      const today = localDateKey();
-      if (localStorage.getItem('habitStreakDate2026') !== today) {
+      if (localStorage.getItem('habitStreakDate2026') !== todayKey) {
         const newStreak = streak + 1;
         setStreak(newStreak);
         localStorage.setItem('habitStreak2026', newStreak.toString());
-        localStorage.setItem('habitStreakDate2026', today);
+        localStorage.setItem('habitStreakDate2026', todayKey);
       }
     }
   };
