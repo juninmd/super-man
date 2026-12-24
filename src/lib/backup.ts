@@ -1,9 +1,12 @@
+import { JOURNAL_RECORDS_NAMESPACE, isValidDateKey, isValidJournalPayload } from './journal.ts';
+
 export const BACKUP_KEYS = [
   'habitDate2026',
   'habitState2026',
   'habitStreak2026',
   'habitStreakDate2026',
   'mementoMoriDate',
+  JOURNAL_RECORDS_NAMESPACE,
 ] as const;
 
 export type BackupKey = (typeof BACKUP_KEYS)[number];
@@ -36,14 +39,6 @@ export type ApplyResult = { ok: true } | { ok: false; error: string };
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isValidDateKey = (value: string): boolean => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-};
-
 const isValidHabitState = (value: string): boolean => {
   try {
     const parsed: unknown = JSON.parse(value);
@@ -64,6 +59,8 @@ const validateValue = (key: BackupKey, value: unknown): string | null => {
       return /^\d{1,6}$/.test(value) ? null : `Field "${key}" is not a valid streak.`;
     case 'habitState2026':
       return isValidHabitState(value) ? null : `Field "${key}" is not a valid habit list.`;
+    case JOURNAL_RECORDS_NAMESPACE:
+      return isValidJournalPayload(value) ? null : `Field "${key}" is not a valid journal.`;
   }
 };
 
