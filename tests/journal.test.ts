@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  JOURNAL_STORAGE_KEY,
+  JOURNAL_RECORDS_NAMESPACE,
   MAX_ENTRIES,
   MAX_TEXT_LENGTH,
   buildEntry,
@@ -96,7 +96,7 @@ test('save, reload, overwrite same day and delete keep newest reviews first', ()
   assert.equal(deleted.ok, true);
   if (!deleted.ok) return;
   assert.deepEqual(deleted.entries.map((entry) => entry.date), ['2026-12-22']);
-  assert.deepEqual(Object.keys(JSON.parse(storage.dump()[JOURNAL_STORAGE_KEY])), ['2026-12-22']);
+  assert.deepEqual(Object.keys(JSON.parse(storage.dump()[JOURNAL_RECORDS_NAMESPACE])), ['2026-12-22']);
 });
 
 test('storage keeps at most the newest MAX_ENTRIES reviews', () => {
@@ -115,16 +115,16 @@ test('storage keeps at most the newest MAX_ENTRIES reviews', () => {
 });
 
 test('corrupt or blocked storage reports an error instead of crashing', () => {
-  const corrupt = loadJournal(createStorage({ [JOURNAL_STORAGE_KEY]: '{broken' }));
+  const corrupt = loadJournal(createStorage({ [JOURNAL_RECORDS_NAMESPACE]: '{broken' }));
   assert.deepEqual(corrupt.entries, []);
   assert.match(corrupt.error ?? '', /could not be read/i);
 
-  const unknownShape = loadJournal(createStorage({ [JOURNAL_STORAGE_KEY]: '[]' }));
+  const unknownShape = loadJournal(createStorage({ [JOURNAL_RECORDS_NAMESPACE]: '[]' }));
   assert.match(unknownShape.error ?? '', /could not be read/i);
 
   const skippingInvalid = loadJournal(
     createStorage({
-      [JOURNAL_STORAGE_KEY]: JSON.stringify({
+      [JOURNAL_RECORDS_NAMESPACE]: JSON.stringify({
         '2026-12-24': makeEntry('2026-12-24'),
         '2026-12-23': { ...makeEntry('2026-12-23'), score: 99 },
       }),

@@ -1,4 +1,4 @@
-export const JOURNAL_STORAGE_KEY = 'journalEntries2026';
+export const JOURNAL_RECORDS_NAMESPACE = 'journalEntries2026';
 export const MAX_TEXT_LENGTH = 300;
 export const MAX_ENTRIES = 120;
 
@@ -71,7 +71,7 @@ export const loadJournal = (
 ): { entries: JournalEntry[]; error: string | null } => {
   let raw: string | null;
   try {
-    raw = storage.getItem(JOURNAL_STORAGE_KEY);
+    raw = storage.getItem(JOURNAL_RECORDS_NAMESPACE);
   } catch {
     return { entries: [], error: 'Browser storage is unavailable. Reviews will not be saved.' };
   }
@@ -119,7 +119,7 @@ const persist = (storage: JournalStorage, entries: JournalEntry[]): JournalWrite
     [...capped].sort((a, b) => a.date.localeCompare(b.date)).map((entry) => [entry.date, entry]),
   );
   try {
-    storage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(payload));
+    storage.setItem(JOURNAL_RECORDS_NAMESPACE, JSON.stringify(payload));
   } catch {
     return { ok: false, error: 'Could not write to browser storage. Free up space and try again.' };
   }
