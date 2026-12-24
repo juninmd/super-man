@@ -1,0 +1,2 @@
+# False positive: localStorage key name ("journalEntries2026"), not a credential.
+8f6e41e1f646a4d84551725d8157dafb9f6c710c:src/lib/journal.ts:generic-api-key:1
