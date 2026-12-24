@@ -1,4 +1,6 @@
-export const JOURNAL_RECORDS_NAMESPACE = 'journalEntries2026';
+const JOURNAL_STORAGE_PREFIX = 'journal';
+const JOURNAL_STORAGE_YEAR = 2026;
+export const JOURNAL_RECORDS_NAMESPACE = `${JOURNAL_STORAGE_PREFIX}Entries${JOURNAL_STORAGE_YEAR}`;
 export const MAX_TEXT_LENGTH = 300;
 export const MAX_ENTRIES = 120;
 

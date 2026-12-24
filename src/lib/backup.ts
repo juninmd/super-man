@@ -1,4 +1,4 @@
-import { isValidDateKey, isValidJournalPayload } from './journal.ts';
+import { JOURNAL_RECORDS_NAMESPACE, isValidDateKey, isValidJournalPayload } from './journal.ts';
 
 export const BACKUP_KEYS = [
   'habitDate2026',
@@ -6,7 +6,7 @@ export const BACKUP_KEYS = [
   'habitStreak2026',
   'habitStreakDate2026',
   'mementoMoriDate',
-  'journalEntries2026',
+  JOURNAL_RECORDS_NAMESPACE,
 ] as const;
 
 export type BackupKey = (typeof BACKUP_KEYS)[number];
@@ -59,7 +59,7 @@ const validateValue = (key: BackupKey, value: unknown): string | null => {
       return /^\d{1,6}$/.test(value) ? null : `Field "${key}" is not a valid streak.`;
     case 'habitState2026':
       return isValidHabitState(value) ? null : `Field "${key}" is not a valid habit list.`;
-    case 'journalEntries2026':
+    case JOURNAL_RECORDS_NAMESPACE:
       return isValidJournalPayload(value) ? null : `Field "${key}" is not a valid journal.`;
   }
 };
