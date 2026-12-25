@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react';
 import { clearAppData } from '../lib/storage';
 
 const clearAndReload = () => {
-  if (!confirm('Erase your streak, today\'s habits and birthdate from this browser?')) return;
+  if (!confirm('Erase your streak, today\'s habits, evening reviews, focus sessions and birthdate from this browser?')) return;
   clearAppData();
   location.reload();
 };

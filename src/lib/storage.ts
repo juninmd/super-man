@@ -1,3 +1,6 @@
+import { BACKUP_KEYS } from './backup.ts';
+import { ACTIVE_FOCUS_KEY, FOCUS_SESSIONS_KEY } from './focus.ts';
+
 type StorageOwner = { localStorage: Storage };
 
 const createMemoryStorage = (entries: Iterable<[string, string]>): Storage => {
@@ -40,7 +43,7 @@ export const ensureStorage = (owner: StorageOwner = window): boolean => {
   }
 };
 
-const APP_KEYS = ['habitDate2026', 'habitState2026', 'habitStreak2026', 'habitStreakDate2026', 'mementoMoriDate'];
+const APP_KEYS = [...BACKUP_KEYS, ACTIVE_FOCUS_KEY, FOCUS_SESSIONS_KEY];
 
 /** Removes only what this app saved; other apps on the same address keep their data. */
 export const clearAppData = () => {

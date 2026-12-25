@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ensureStorage } from '../src/lib/storage.ts';
+import { JOURNAL_RECORDS_NAMESPACE } from '../src/lib/journal.ts';
+import { clearAppData, ensureStorage } from '../src/lib/storage.ts';
 
 const fakeStorage = (data: Record<string, string>, isFull = false) => ({
   get length() { return Object.keys(data).length; },
@@ -41,4 +42,15 @@ test('full storage keeps showing what was already saved', () => {
   assert.equal(ensureStorage(owner), false);
   assert.equal(owner.localStorage.getItem('habitStreak2026'), '6');
   assert.equal(owner.localStorage.getItem('mementoMoriDate'), '1995-06-14');
+});
+
+test('clearing removes everything the app saved and nothing from other apps', (t) => {
+  const data: Record<string, string> = {
+    habitStreak2026: '6', mementoMoriDate: '1995-06-14', [JOURNAL_RECORDS_NAMESPACE]: '{}', focusSession2026: '{}', focusSessions2026: '{}', otherApp: 'keep',
+  };
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: fakeStorage(data) });
+  t.after(() => { if (original) Object.defineProperty(globalThis, 'localStorage', original); });
+  clearAppData();
+  assert.deepEqual(data, { otherApp: 'keep' });
 });
