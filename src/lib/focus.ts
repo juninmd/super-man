@@ -53,6 +53,13 @@ export const remainingMs = (session: FocusSession, now: Date): number => {
   return clamp(session.endsAt - now.getTime(), 0, session.durationMs);
 };
 
+/** What the browser tab says, so the time left is visible while working in another tab. */
+export const focusTabTitle = (session: FocusSession | null, now: Date, finishedAway: boolean): string | null => {
+  if (!session) return finishedAway ? '✓ Focus complete' : null;
+  const clock = formatClock(remainingMs(session, now));
+  return session.endsAt === null ? `Paused ${clock} · Focus` : `${clock} · Focus`;
+};
+
 const parseJson = (raw: string): unknown => {
   try {
     return JSON.parse(raw);
