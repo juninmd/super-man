@@ -1,5 +1,6 @@
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect } from 'react';
 import { Hourglass, Skull, Calendar, RefreshCcw } from 'lucide-react';
+import LifeGrid from './LifeGrid';
 import { EXPECTED_YEARS, parseLocalDate, timeLeft, totalWeeks, weeksLived } from '../lib/life';
 
 const formatLocalDate = (date = new Date()) =>
@@ -9,26 +10,6 @@ const isPastDate = (dateStr: string) => {
   const date = parseLocalDate(dateStr);
   return date !== null && date.getTime() <= Date.now();
 };
-
-const LifeGrid = memo(({ lived, total }: { lived: number; total: number }) => {
-  return (
-    <div className="flex flex-wrap gap-1 justify-center opacity-80 mb-8 p-4 bg-black/40 rounded-2xl border border-white/5">
-      {Array.from({ length: total }).map((_, i) => (
-        <div
-            key={i}
-            title={i === lived ? "This Week" : i < lived ? "Past" : "Future"}
-            className={`w-1.5 h-1.5 rounded-sm transition-all duration-500
-                ${i < lived
-                    ? 'bg-surface-200'
-                    : i === lived
-                        ? 'bg-primary animate-pulse shadow-[0_0_8px_var(--primary-color)] scale-125 z-10'
-                        : 'bg-white/10 hover:bg-white/30'
-                }`}
-        />
-      ))}
-    </div>
-  );
-});
 
 const MementoMori = () => {
   const [birthDate, setBirthDate] = useState<string | null>(() => {
