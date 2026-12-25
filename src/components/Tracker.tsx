@@ -145,13 +145,13 @@ const Tracker = ({ addToast }: TrackerProps) => {
 
   return (
     <section className="max-w-4xl mx-auto my-20 p-6 md:p-10 bg-surface-100/60 backdrop-blur-md rounded-2xl border border-white/5 shadow-2xl" id="tracker">
-      <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
+      <div className="flex flex-col md:flex-row justify-between md:items-end mb-10 gap-6">
         <div>
           <h2 className="text-3xl md:text-4xl font-bold uppercase font-heading tracking-tight mb-2">The Battlefield</h2>
           <p className="text-text-secondary">Execute the protocol. No excuses.</p>
         </div>
 
-        <div className="text-right flex flex-col items-end">
+        <div className="flex flex-col items-start md:items-end">
           <span className="text-sm text-text-secondary mb-2 capitalize">{todayDisplay}</span>
           <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-lg font-bold">
             <Flame size={18} className={streak > 0 ? "animate-pulse" : ""} />
@@ -196,7 +196,7 @@ const Tracker = ({ addToast }: TrackerProps) => {
                 `}
           >
             <div aria-hidden="true" className={`
-                    w-6 h-6 rounded flex items-center justify-center transition-all duration-300 transform group-hover:scale-110
+                    w-6 h-6 shrink-0 rounded flex items-center justify-center transition-all duration-300 transform group-hover:scale-110
                     ${checkedState[index] ? 'bg-green-500 text-black' : 'border-2 border-text-secondary'}
                 `}>
               {checkedState[index] && <Check size={16} strokeWidth={4} />}
