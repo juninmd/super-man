@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Hero from './components/Hero';
+import SectionNav from './components/SectionNav';
 import DailyStoic from './components/DailyStoic';
 import Diagnosis from './components/Diagnosis';
 import MementoMori from './components/MementoMori';
@@ -49,6 +50,7 @@ function App() {
   return (
     <div className="app-container">
       <Hero />
+      <SectionNav />
       <DailyStoic />
       <Diagnosis />
       <MementoMori />
