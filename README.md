@@ -30,7 +30,9 @@ O aplicativo rejeita o caminho fácil e incentiva o usuário a ser mais discipli
 
 ## 🧭 Como Funciona
 
-Cada seção da página é um componente montado em `src/App.tsx`. Conteúdo estático (citações, diretivas, leituras, guia e hábitos) fica em `src/constants/`. O estado do usuário (data, hábitos marcados, streak e Memento Mori) é gravado no `localStorage` do navegador.
+Cada seção da página é um componente montado em `src/App.tsx`. Conteúdo estático (citações, diretivas, leituras, guia e hábitos) fica em `src/constants/`. O estado do usuário (data, hábitos marcados, streak, Memento Mori, revisões noturnas e backup local) é gravado no `localStorage` do navegador.
+
+A seção **The Evening Review** (`Journal`) registra uma revisão estoica por dia — o que foi conquistado, onde houve falha, a primeira ação de amanhã e uma nota de disciplina de 1 a 5 — com histórico recente, média de disciplina e inclusão no backup JSON do The Vault.
 
 ```mermaid
 flowchart TD

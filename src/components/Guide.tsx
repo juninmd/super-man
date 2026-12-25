@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SECTIONS } from '../constants/guide';
+import DataVault from './DataVault';
+import Journal from './Journal';
 
 const Guide = () => {
   const [openSection, setOpenSection] = useState<string | null>('mind');
@@ -10,6 +12,7 @@ const Guide = () => {
   };
 
   return (
+    <>
     <section id="guide" className="max-w-4xl mx-auto mb-20 px-6 scroll-mt-6">
       <div className="text-center mb-12">
         <h2 className="text-4xl md:text-5xl font-bold mb-4 uppercase tracking-tighter font-heading text-white">
@@ -77,6 +80,9 @@ const Guide = () => {
         })}
       </div>
     </section>
+    <DataVault />
+    <Journal />
+    </>
   );
 };
 
