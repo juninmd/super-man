@@ -7,6 +7,7 @@ import Perspective from './components/Perspective';
 import Readings from './components/Readings';
 import Guide from './components/Guide';
 import Tracker from './components/Tracker';
+import FocusTimer from './components/FocusTimer';
 import ToastContainer, { type Toast } from './components/Toast';
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
       <Readings />
       <Guide />
       <Tracker addToast={addToast} />
+      <FocusTimer addToast={addToast} />
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
 
       <footer>
