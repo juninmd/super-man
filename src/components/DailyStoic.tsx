@@ -1,17 +1,14 @@
 import { Quote, Activity } from 'lucide-react';
-import { useState } from 'react';
 import { QUOTES } from '../constants/quotes';
 import { DIRECTIVES } from '../constants/directives';
+import { useToday } from '../hooks/useToday';
 
-const dailyIndex = (length: number) => {
-  const now = new Date();
-  const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
-  return ((dayNumber % length) + length) % length;
-};
+const pickDaily = <T,>(items: T[], today: string) => items[(Date.parse(today) / 86_400_000) % items.length];
 
 const DailyStoic = () => {
-  const [quote] = useState(() => QUOTES[dailyIndex(QUOTES.length)]);
-  const [directive] = useState(() => DIRECTIVES[dailyIndex(DIRECTIVES.length)]);
+  const today = useToday();
+  const quote = pickDaily(QUOTES, today);
+  const directive = pickDaily(DIRECTIVES, today);
 
   return (
     <section className="py-12 px-6 border-b border-white/5 bg-black/20 backdrop-blur-sm">
