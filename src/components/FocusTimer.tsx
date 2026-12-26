@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw, Target, Timer } from 'lucide-react';
 import {
   FOCUS_DURATION_MS,
   completeFocusSession,
+  focusTabTitle,
   formatClock,
   loadFocusState,
   pauseFocusSession,
@@ -11,6 +12,7 @@ import {
   resumeFocusSession,
   startFocusSession,
 } from '../lib/focus';
+import { useTabTitle } from '../hooks/useTabTitle';
 import type { FocusState, StorageLike } from '../lib/focus';
 
 interface FocusTimerProps {
@@ -47,7 +49,10 @@ const readInitialState = (): FocusState => {
 const FocusTimer = ({ addToast }: FocusTimerProps) => {
   const [state, setState] = useState<FocusState>(readInitialState);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [finishedAway, setFinishedAway] = useState(false);
   const session = state.session;
+
+  useTabTitle(focusTabTitle(session, new Date(nowMs), finishedAway));
 
   useEffect(() => {
     if (!session || session.endsAt === null) return;
@@ -57,11 +62,20 @@ const FocusTimer = ({ addToast }: FocusTimerProps) => {
       if (session.endsAt !== null && current >= session.endsAt) {
         const sessionsToday = completeFocusSession(getStorage(), new Date(current));
         setState({ session: null, sessionsToday });
+        setFinishedAway(document.hidden);
         addToast?.('Focus session complete. The work is done.', 'success');
       }
     }, 250);
     return () => window.clearInterval(interval);
   }, [session, addToast]);
+
+  // The tab keeps saying "complete" until someone comes back to read it.
+  useEffect(() => {
+    if (!finishedAway) return;
+    const clear = () => { if (!document.hidden) setFinishedAway(false); };
+    document.addEventListener('visibilitychange', clear);
+    return () => document.removeEventListener('visibilitychange', clear);
+  }, [finishedAway]);
 
   const handleStart = () => {
     const now = new Date();

@@ -5,6 +5,7 @@ import {
   FOCUS_DURATION_MS,
   FOCUS_SESSIONS_KEY,
   completeFocusSession,
+  focusTabTitle,
   formatClock,
   loadFocusState,
   localDateKey,
@@ -151,4 +152,17 @@ test('blocked storage never crashes the timer', () => {
   assert.equal(remainingMs(session, now), FOCUS_DURATION_MS);
   assert.equal(completeFocusSession(blocked, now), 1);
   resetFocusSession(blocked);
+});
+
+test('the tab title follows the session', () => {
+  const storage = createStorage();
+  const start = new Date('2026-12-24T12:00:00.000Z');
+  const minuteLater = new Date(start.getTime() + 60_000);
+
+  assert.equal(focusTabTitle(null, start, false), null);
+  const running = startFocusSession(storage, start);
+  assert.equal(focusTabTitle(running, minuteLater, false), '24:00 · Focus');
+  const paused = pauseFocusSession(storage, running, minuteLater);
+  assert.equal(focusTabTitle(paused, new Date(start.getTime() + 600_000), false), 'Paused 24:00 · Focus');
+  assert.equal(focusTabTitle(null, start, true), '✓ Focus complete');
 });
