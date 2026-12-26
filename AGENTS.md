@@ -41,6 +41,7 @@ Mqsculus Protocol: a client-only React dashboard for stoic discipline and person
 - `localStorage` holds the user's progress. Changing a key or its shape breaks existing users. Migrate it. A new key that must survive a change of browser also goes into `BACKUP_KEYS` (`src/lib/backup.ts`).
 - Vite base path: the Pages build uses `--base=/super-man/`. Keep asset paths relative or base-aware.
 - Do not commit secrets or personal data. The app has no backend and no API keys.
+- The production build carries a Content Security Policy (`vite.config.ts`). Loading anything from a new address needs a line there; `pnpm dev` does not show the block, `pnpm build && pnpm preview` does.
 
 <!-- base-actions-main-policy -->
 ## GitHub Actions — padrão obrigatório (@main)
