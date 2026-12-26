@@ -1,6 +1,5 @@
 
 import { useState, useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
 import { Flame, RefreshCcw, Bell, Check } from 'lucide-react';
 import { HABITS, REMINDERS } from '../constants/tracker';
 
@@ -101,7 +100,12 @@ const Tracker = ({ addToast }: TrackerProps) => {
     }
   };
 
-  const fireConfetti = () => {
+  const fireConfetti = async () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Loaded only on the day it is earned: most visits never see it.
+    const confetti = await import('canvas-confetti').then((module) => module.default, () => null);
+    if (!confetti) return;
+
     const duration = 3 * 1000;
     const animationEnd = Date.now() + duration;
     const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
