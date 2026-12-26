@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Mqsculus Protocol: a client-only React dashboard for stoic discipline and personal routines (quotes, directives, readings, habits, Memento Mori). All state lives in the browser `localStorage`. There is no backend.
+Mqsculus Protocol: a client-only React dashboard for stoic discipline and personal routines (quotes, directives, readings, habits, focus timer, evening review, Memento Mori, JSON backup). All state lives in the browser `localStorage`. There is no backend.
 
 ## Stack
 
@@ -14,13 +14,14 @@ Mqsculus Protocol: a client-only React dashboard for stoic discipline and person
 - Dev: `pnpm dev`
 - Build: `pnpm build` (`tsc && vite build`)
 - Preview: `pnpm preview`
-- Lint: `eslint.config.js` is present, but `package.json` has no lint script. Run `pnpm exec eslint .`
-- Tests: no test runner is configured in `package.json` yet
+- Lint: none that runs. `eslint.config.js` exists, but ESLint is not a dependency and `typescript-eslint` does not support TypeScript 7 yet. Types are checked by `pnpm build`
+- Tests: `pnpm test` (Node's built-in runner over `tests/*.test.ts`, no extra dependency; needs Node 22.18+)
 
 ## Structure
 
-- `src/main.tsx`, `src/App.tsx`: entry point. `App.tsx` mounts one component per section
-- `src/components/`: UI sections (`Hero`, `DailyStoic`, `Diagnosis`, `Tracker`, `MementoMori`, `Readings`, `Guide`, `Perspective`, `Toast`)
+- `src/main.tsx`, `src/App.tsx`: entry point. `App.tsx` mounts one component per section (`Guide.tsx` mounts `DataVault` and `Journal`)
+- `src/components/`: UI sections (`Hero`, `DailyStoic`, `Diagnosis`, `Tracker`, `MementoMori`, `Readings`, `Guide`, `DataVault`, `Journal`, `JournalHistory`, `Perspective`, `FocusTimer`, `Toast`)
+- `src/lib/`: pure logic without React, with tests in `tests/`. Put new rules here
 - `src/constants/`: static content (quotes, directives, readings, guide, tracker habits)
 - `public/`: static assets
 - `.github/workflows/`: `pages.yml` (builds with `--base=/super-man/` and deploys to Pages), `validate.yml` (reusable from `juninmd/base-actions`), `sast.yml`, `security.yml`
@@ -37,7 +38,7 @@ Mqsculus Protocol: a client-only React dashboard for stoic discipline and person
 
 ## Gotchas
 
-- `localStorage` holds the user's progress (date, habits, streak, Memento Mori). Changing its key or shape breaks existing users. Migrate it.
+- `localStorage` holds the user's progress. Changing a key or its shape breaks existing users. Migrate it. A new key that must survive a change of browser also goes into `BACKUP_KEYS` (`src/lib/backup.ts`).
 - Vite base path: the Pages build uses `--base=/super-man/`. Keep asset paths relative or base-aware.
 - Do not commit secrets or personal data. The app has no backend and no API keys.
 

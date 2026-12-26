@@ -5,7 +5,7 @@
 **Um dashboard implacável para estoicismo, aprimoramento pessoal, disciplina e resiliência.**<br/>
 Tudo roda no navegador: sem conta, sem backend, progresso salvo localmente.
 
-[![Deployment Status](https://img.shields.io/badge/ArgoCD-Synced-success?style=for-the-badge&logo=argocd)](https://argocd.antonio-code.duckdns.org)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/juninmd/super-man/pages.yml?branch=master&style=for-the-badge&label=deploy)](https://github.com/juninmd/super-man/actions/workflows/pages.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 <br/>
@@ -14,11 +14,21 @@ Tudo roda no navegador: sem conta, sem backend, progresso salvo localmente.
 
 </div>
 
-## 📝 Descrição
+## 📝 O que é
 
-O **Mqsculus Protocol** é um painel de controle de alta performance desenvolvido com React e Vite, com foco total em **estoicismo, aprimoramento pessoal, construção de disciplina e força mental e física**.
+Uma página só para o seu dia estoico: uma citação e uma diretiva por dia, os hábitos a cumprir, um cronômetro de foco, a revisão da noite e a vida em semanas. A interface é em inglês.
 
-O aplicativo rejeita o caminho fácil e incentiva o usuário a ser mais disciplinado, forte e resiliente através de princípios como *Amor Fati*, *Memento Mori* e *Premeditatio Malorum*. Ele oferece visualizações dinâmicas e acompanhamento de rotinas focadas em forjar uma mente inabalável.
+| The Battlefield | The Evening Review |
+| --- | --- |
+| ![Lista de hábitos do dia com quatro marcados e doze dias seguidos](.github/assets/habits.png) | ![Revisão da noite com três perguntas e nota de disciplina](.github/assets/evening-review.png) |
+| Hábitos do dia, barra de progresso e dias seguidos. Pular um dia zera a contagem. | O que foi conquistado, onde houve falha, a primeira ação de amanhã e uma nota de 1 a 5. |
+
+| Deep Work | Memento Mori |
+| --- | --- |
+| ![Cronômetro de 25 minutos em andamento](.github/assets/deep-work.png) | ![Tempo restante estimado e a grade da vida em semanas](.github/assets/memento-mori.png) |
+| Sessões de 25 minutos com pausa, contadas por dia. Continuam depois de recarregar a página. | Um ponto por semana, com a semana atual em destaque, sobre uma média de 80 anos. |
+
+**The Vault** baixa um arquivo JSON com hábitos, dias seguidos, revisões e data de nascimento, e restaura em outro navegador. O arquivo tem dados pessoais: guarde em lugar seguro. O contador de sessões de foco não entra nele.
 
 ## 🛠️ Tech Stack
 
@@ -30,9 +40,7 @@ O aplicativo rejeita o caminho fácil e incentiva o usuário a ser mais discipli
 
 ## 🧭 Como Funciona
 
-Cada seção da página é um componente montado em `src/App.tsx`. Conteúdo estático (citações, diretivas, leituras, guia e hábitos) fica em `src/constants/`. O estado do usuário (data, hábitos marcados, streak, Memento Mori, revisões noturnas e backup local) é gravado no `localStorage` do navegador.
-
-A seção **The Evening Review** (`Journal`) registra uma revisão estoica por dia — o que foi conquistado, onde houve falha, a primeira ação de amanhã e uma nota de disciplina de 1 a 5 — com histórico recente, média de disciplina e inclusão no backup JSON do The Vault.
+Cada seção da página é um componente montado em `src/App.tsx`. Conteúdo estático (citações, diretivas, leituras, guia e hábitos) fica em `src/constants/`. O estado do usuário (hábitos marcados, dias seguidos, data de nascimento, revisões e sessão de foco) é gravado no `localStorage` do navegador. As regras ficam em `src/lib/`, sem React, e são o que os testes cobrem.
 
 ```mermaid
 flowchart TD
@@ -44,7 +52,10 @@ flowchart TD
   app --> persp[components/Perspective.tsx]
   app --> read[components/Readings.tsx]
   app --> guide[components/Guide.tsx]
+  guide --> vault[components/DataVault.tsx]
+  guide --> journal[components/Journal.tsx]
   app --> tracker[components/Tracker.tsx]
+  app --> focus[components/FocusTimer.tsx]
   app --> toast[components/Toast.tsx]
   daily --> quotes[constants/quotes.ts]
   daily --> directives[constants/directives.ts]
@@ -53,6 +64,9 @@ flowchart TD
   tracker --> trackerC[constants/tracker.ts]
   mm -.-> storage[(localStorage)]
   tracker -.-> storage
+  vault -.-> storage
+  journal -.-> storage
+  focus -.-> storage
 ```
 
 ## 🚀 Como Rodar Localmente
@@ -76,15 +90,19 @@ Pré-requisitos: Node.js 22 (versão usada no CI/Pages) e pnpm 8.14.3 (campo `pa
    pnpm run build    # tsc + vite build, saída em dist/
    pnpm run preview  # serve o dist/ gerado pelo build
    ```
+5. Rode os testes (runner do próprio Node, sem dependência extra):
+   ```bash
+   pnpm test
+   ```
 
 > [!NOTE]
-> Os dados de progresso ficam no `localStorage` deste navegador. Limpar os dados do site apaga o progresso.
+> Os dados de progresso ficam no `localStorage` deste navegador. Limpar os dados do site apaga o progresso: exporte antes pelo The Vault.
 
 ## ⚠️ Limitações Conhecidas
 
-- Não há backend, conta nem sincronização entre dispositivos ou navegadores.
+- Não há backend, conta nem sincronização automática. Para trocar de aparelho, exporte e restaure o arquivo do The Vault.
 - O contador do Memento Mori usa a média estatística de 80 anos, uma estimativa e não uma previsão.
-- Não há testes automatizados no repositório.
+- `pnpm test` cobre as regras de `src/lib/`. A interface não tem testes automatizados.
 
 ## 📦 Deployment
 
