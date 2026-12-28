@@ -9,6 +9,8 @@
   
   --primary-color: #f59e0b; /* Amber 500 */
   --primary-glow: rgba(245, 158, 11, 0.4);
+  --success-color: #22c55e; /* Green 500 */
+  --warning-color: #f87171; /* Red 400 */
   
   --text-primary: #ffffff;
   --text-secondary: #a1a1aa;
